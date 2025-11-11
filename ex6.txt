@@ -1,0 +1,88 @@
+
+B. Install kubectl (Kubernetes CLI)
+Windows (using Chocolatey):
+choco install kubernetes-cli
+
+Verify installation:
+kubectl version --client
+
+
+C. Install and Start Minikube
+Windows (using Chocolatey):
+choco install minikube 
+minikube start --driver=docker
+
+Verify the cluster is running:
+minikube status
+kubectl get nodes
+
+If kubectl get nodes returns a node in Ready state — you are ready to go!
+
+Create a file: nginx-pod.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx-pod
+  labels:
+    app: nginx
+  spec:
+    containers:
+    - name: nginx
+      image: nginx:latest
+      ports:
+      - containerPort: 80
+
+kubectl apply -f nginx-pod.yaml
+
+kubectl get pods
+
+# expected: nginx-pod 1/1 Running'
+
+kubectl describe pod nginx-pod
+kubectl port-forward pod/nginx-pod 8080:80
+
+Then open http://localhost:8080 in your browser.
+
+When done, delete the pod:
+kubectl delete pod nginx-pod
+
+Create a deployment:
+kubectl create deployment my-nginx --image=nginx
+
+Check deployments and pods:
+kubectl get deployments
+kubectl get pods -l app=my-nginx
+
+kubectl scale deployment my-nginx --replicas=3
+kubectl get pods
+
+Update the image (rolling update):
+kubectl set image deployment/my-nginx nginx=nginx:1.25
+kubectl rollout status deployment/my-nginx
+
+If something goes wrong, rollback:
+kubectl rollout undo deployment/my-nginx
+
+Expose the deployment using a NodePort service:
+kubectl expose deployment my-nginx --type=NodePort --port=80
+kubectl get svc
+
+Get the URL of your app using Minikube:
+minikube service my-nginx --url
+
+Open the displayed URL in your browser.
+
+To remove the service:
+kubectl delete svc my-nginx
+
+
+
+
+Docker: Acts as the containerization platform to package and run applications
+consistently across environments.
+ Minikube: Provides a lightweight, single-node Kubernetes cluster for local
+development and experimentation.
+ kubectl: The primary CLI tool for interacting with the Kubernetes API to create, view,
+and manage cluster resources.
+ Pods: The basic deployable units in Kubernetes, each encapsulating one or more
+containers running an application.
